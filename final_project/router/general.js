@@ -3,63 +3,43 @@ let books = require("./booksdb.js");
 
 const public_users = express.Router();
 
-// Get all books using Promise
-public_users.get('/', function (req, res) {
-    new Promise((resolve, reject) => {
-        resolve(books);
-    }).then((data) => {
-        return res.status(200).json(data);
-    });
+// Get all books
+public_users.get('/', async function (req, res) {
+    return res.status(200).json(books);
 });
 
-// Get book by ISBN
-public_users.get('/isbn/:isbn', function (req, res) {
+// Get by ISBN
+public_users.get('/isbn/:isbn', async function (req, res) {
     const isbn = req.params.isbn;
-
-    new Promise((resolve, reject) => {
-        resolve(books[isbn]);
-    }).then((book) => {
-        return res.status(200).json(book);
-    });
+    return res.status(200).json(books[isbn]);
 });
 
-// Get book by Author
-public_users.get('/author/:author', function (req, res) {
+// Get by Author
+public_users.get('/author/:author', async function (req, res) {
     const author = req.params.author;
 
-    new Promise((resolve, reject) => {
-        let filtered = Object.values(books).filter(
-            (book) => book.author === author
-        );
-        resolve(filtered);
-    }).then((books) => {
-        return res.status(200).json(books);
-    });
+    let filtered = Object.values(books).filter(
+        (book) => book.author === author
+    );
+
+    return res.status(200).json(filtered);
 });
 
-// Get book by Title
-public_users.get('/title/:title', function (req, res) {
+// Get by Title
+public_users.get('/title/:title', async function (req, res) {
     const title = req.params.title;
 
-    new Promise((resolve, reject) => {
-        let filtered = Object.values(books).filter(
-            (book) => book.title === title
-        );
-        resolve(filtered);
-    }).then((books) => {
-        return res.status(200).json(books);
-    });
+    let filtered = Object.values(books).filter(
+        (book) => book.title === title
+    );
+
+    return res.status(200).json(filtered);
 });
 
-// Get book review
-public_users.get('/review/:isbn', function (req, res) {
+// Get review
+public_users.get('/review/:isbn', async function (req, res) {
     const isbn = req.params.isbn;
-
-    new Promise((resolve, reject) => {
-        resolve(books[isbn].reviews);
-    }).then((reviews) => {
-        return res.status(200).json(reviews);
-    });
+    return res.status(200).json(books[isbn].reviews);
 });
 
 module.exports.general = public_users;
