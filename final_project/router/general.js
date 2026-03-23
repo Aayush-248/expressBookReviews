@@ -1,61 +1,65 @@
 const express = require('express');
-const axios = require('axios'); // REQUIRED
 let books = require("./booksdb.js");
 
 const public_users = express.Router();
 
-// Get all books using async/await
-public_users.get('/', async function (req, res) {
-    try {
-        const response = await axios.get('http://localhost:5000/');
-        return res.status(200).json(response.data);
-    } catch (err) {
-        return res.status(500).json({ message: "Error fetching books" });
-    }
+// Get all books using Promise
+public_users.get('/', function (req, res) {
+    new Promise((resolve, reject) => {
+        resolve(books);
+    }).then((data) => {
+        return res.status(200).json(data);
+    });
 });
 
 // Get book by ISBN
-public_users.get('/isbn/:isbn', async function (req, res) {
+public_users.get('/isbn/:isbn', function (req, res) {
     const isbn = req.params.isbn;
-    try {
-        const response = await axios.get(`http://localhost:5000/isbn/${isbn}`);
-        return res.status(200).json(response.data);
-    } catch (err) {
-        return res.status(500).json({ message: "Error fetching ISBN" });
-    }
+
+    new Promise((resolve, reject) => {
+        resolve(books[isbn]);
+    }).then((book) => {
+        return res.status(200).json(book);
+    });
 });
 
-// Get book by author
-public_users.get('/author/:author', async function (req, res) {
+// Get book by Author
+public_users.get('/author/:author', function (req, res) {
     const author = req.params.author;
-    try {
-        const response = await axios.get(`http://localhost:5000/author/${author}`);
-        return res.status(200).json(response.data);
-    } catch (err) {
-        return res.status(500).json({ message: "Error fetching author" });
-    }
+
+    new Promise((resolve, reject) => {
+        let filtered = Object.values(books).filter(
+            (book) => book.author === author
+        );
+        resolve(filtered);
+    }).then((books) => {
+        return res.status(200).json(books);
+    });
 });
 
-// Get book by title
-public_users.get('/title/:title', async function (req, res) {
+// Get book by Title
+public_users.get('/title/:title', function (req, res) {
     const title = req.params.title;
-    try {
-        const response = await axios.get(`http://localhost:5000/title/${title}`);
-        return res.status(200).json(response.data);
-    } catch (err) {
-        return res.status(500).json({ message: "Error fetching title" });
-    }
+
+    new Promise((resolve, reject) => {
+        let filtered = Object.values(books).filter(
+            (book) => book.title === title
+        );
+        resolve(filtered);
+    }).then((books) => {
+        return res.status(200).json(books);
+    });
 });
 
 // Get book review
-public_users.get('/review/:isbn', async function (req, res) {
+public_users.get('/review/:isbn', function (req, res) {
     const isbn = req.params.isbn;
-    try {
-        const response = await axios.get(`http://localhost:5000/review/${isbn}`);
-        return res.status(200).json(response.data);
-    } catch (err) {
-        return res.status(500).json({ message: "Error fetching review" });
-    }
+
+    new Promise((resolve, reject) => {
+        resolve(books[isbn].reviews);
+    }).then((reviews) => {
+        return res.status(200).json(reviews);
+    });
 });
 
 module.exports.general = public_users;
